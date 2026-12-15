@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087a35">
+<meta name="description" content="Control de clientes, créditos y cobranzas de Financiera Horizonte.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Financiera Horizonte</title>
+<style>
+:root{--g:#087a35;--g2:#12a34a;--lime:#b6e334;--bg:#f2f7f2;--ink:#163321;--muted:#65756a;--line:#dce8de}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#064d25,#0d963f);color:white;padding:22px 16px 18px;border-bottom:5px solid var(--lime)}
+.brand{font-size:12px;letter-spacing:2px;font-weight:bold;color:#d8f6a1}.brandname{font-size:27px;font-weight:900;margin:5px 0}.subtitle{font-size:13px;opacity:.9}
+main{max-width:760px;margin:auto;padding:14px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:13px;box-shadow:0 2px 8px #0b54200a}
+.stat small{color:var(--muted);display:block;font-size:12px}.stat strong{font-size:22px;color:var(--g)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+nav button,.primary{background:var(--g);color:white;border:0;border-radius:10px;padding:12px 8px;font-weight:bold}
+nav button.active{background:#dff3df;color:#075d2b;outline:2px solid #9ed69f}
+h2{font-size:18px;margin:2px 0 12px}label{font-size:12px;color:var(--muted);font-weight:bold;display:block;margin:10px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #cbdacc;border-radius:9px;font-size:16px;background:white;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.primary{width:100%;margin-top:13px;padding:13px;font-size:15px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;background:#fff}
+.itemtop{display:flex;justify-content:space-between;gap:8px;align-items:start}.name{font-weight:bold}.muted{font-size:12px;color:var(--muted);margin-top:4px}
+.pill{font-size:11px;border-radius:20px;padding:5px 8px;background:#e5f5e8;color:#08602c;font-weight:bold}.due{background:#fff0d9;color:#8a4c00}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{border:0;border-radius:8px;padding:9px 11px;background:#e6f2e8;color:#075d2b;font-weight:bold}
+.actions button.pay{background:var(--g);color:white}
+.hidden{display:none}.empty{text-align:center;color:var(--muted);padding:20px;font-size:14px}
+.note{font-size:12px;color:var(--muted);line-height:1.45;margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">SISTEMA DE COBRANZA</div><div class="brandname">FINANCIERA HORIZONTE</div><div class="subtitle">Créditos diarios · Control de clientes y pagos</div></header>
+<main>
+<section class="stats">
+<div class="stat"><small>Clientes</small><strong id="sClients">0</strong></div>
+<div class="stat"><small>Capital prestado</small><strong id="sLoans">S/ 0</strong></div>
+<div class="stat"><small>Cobrado</small><strong id="sPaid">S/ 0</strong></div>
+<div class="stat"><small>Por cobrar</small><strong id="sDue">S/ 0</strong></div>
+</section>
+<nav>
+<button class="active" data-tab="clients">Clientes</button>
+<button data-tab="new">Nuevo crédito</button>
+<button data-tab="payments">Cobranzas</button>
+</nav>
+
+<section id="clients" class="panel">
+<h2>Mis clientes</h2>
+<input id="search" placeholder="Buscar por nombre o DNI..." oninput="renderClients()">
+<div id="clientList"></div>
+</section>
+
+<section id="new" class="panel hidden">
+<h2>Registrar cliente y crédito</h2>
+<label>Nombre completo</label><input id="name" placeholder="Nombre del cliente">
+<div class="row">
+<div><label>DNI</label><input id="dni" inputmode="numeric" maxlength="8" placeholder="DNI"></div>
+<div><label>Teléfono</label><input id="phone" inputmode="tel" placeholder="Celular"></div>
+</div>
+<label>Dirección o referencia</label><input id="address" placeholder="Sector, barrio o referencia">
+<div class="row">
+<div><label>Monto del crédito (S/)</label><select id="amount"><option>300</option><option>400</option><option>500</option><option>600</option><option>700</option><option>800</option><option>900</option><option>1000</option></select></div>
+<div><label>Fecha de entrega</label><input id="startDate" type="date"></div>
+</div>
+<label>Interés total por 4 semanas</label><input value="8%" disabled>
+<div class="item" id="calc">Total a devolver: <b>S/ 324.00</b><br>4 cuotas semanales de <b>S/ 81.00</b></div>
+<button class="primary" onclick="addLoan()">Guardar crédito</button>
+<p class="note">Cálculo: capital + 8% por las 4 semanas. La cuota se divide en 4 pagos semanales. Confirma siempre las condiciones con el cliente antes de entregar el dinero.</p>
+</section>
+
+<section id="payments" class="panel hidden">
+<h2>Control de cobranzas</h2>
+<div id="paymentList"></div>
+</section>
+<footer>Los datos se guardan en este dispositivo. No borres los datos del navegador; exporta una copia de seguridad regularmente.</footer>
+</main>
+<script>
+const KEY='horizonte_v1';let db=JSON.parse(localStorage.getItem(KEY)||'{"loans":[]}');
+const money=n=>'S/ '+Number(n||0).toFixed(2);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function total(l){return l.amount*1.08}
+function paid(l){return l.payments.reduce((a,p)=>a+p.value,0)}
+function weekly(l){return total(l)/4}
+function render(){
+ document.getElementById('sClients').textContent=new Set(db.loans.map(x=>x.dni||x.name)).size;
+ document.getElementById('sLoans').textContent=money(db.loans.reduce((a,l)=>a+l.amount,0));
+ document.getElementById('sPaid').textContent=money(db.loans.reduce((a,l)=>a+paid(l),0));
+ document.getElementById('sDue').textContent=money(db.loans.reduce((a,l)=>a+Math.max(0,total(l)-paid(l)),0));
+ renderClients();renderPayments();calc();
+}
+function calc(){let a=+document.getElementById('amount').value;document.getElementById('calc').innerHTML='Total a devolver: <b>'+money(a*1.08)+'</b><br>4 cuotas semanales de <b>'+money(a*1.08/4)+'</b>'}
+document.getElementById('amount').addEventListener('change',calc);
+function addLoan(){
+ let name=document.getElementById('name').value.trim(),dni=document.getElementById('dni').value.trim(),phone=document.getElementById('phone').value.trim(),address=document.getElementById('address').value.trim(),amount=+document.getElementById('amount').value,start=document.getElementById('startDate').value;
+ if(!name||!start){alert('Escribe el nombre y la fecha de entrega.');return}
+ db.loans.unshift({id:Date.now(),name,dni,phone,address,amount,start,payments:[]});save();
+ ['name','dni','phone','address'].forEach(id=>document.getElementById(id).value='');
+ alert('Crédito registrado correctamente.');showTab('clients');
+}
+function renderClients(){
+ let q=(document.getElementById('search').value||'').toLowerCase(),arr=db.loans.filter(l=>(l.name+' '+l.dni).toLowerCase().includes(q));
+ document.getElementById('clientList').innerHTML=arr.length?arr.map(l=>`<div class="item"><div class="itemtop"><div><div class="name">${esc(l.name)}</div><div class="muted">DNI: ${esc(l.dni||'No registrado')} · ${esc(l.phone||'Sin teléfono')}</div></div><span class="pill">${paid(l)>=total(l)?'Cancelado':'Activo'}</span></div><div class="muted">Crédito ${money(l.amount)} · Total ${money(total(l))} · Pagado ${money(paid(l))} · Saldo ${money(Math.max(0,total(l)-paid(l)))}</div><div class="actions"><button class="pay" onclick="recordPayment(${l.id})">Registrar pago</button><button onclick="details(${l.id})">Ver cuotas</button></div></div>`).join(''):'<div class="empty">Todavía no hay clientes registrados.</div>';
+}
+function renderPayments(){
+ let arr=db.loans.filter(l=>paid(l)<total(l));
+ document.getElementById('paymentList').innerHTML=arr.length?arr.map(l=>`<div class="item"><div class="name">${esc(l.name)}</div><div class="muted">Saldo pendiente: <b>${money(total(l)-paid(l))}</b> · Cuota semanal: ${money(weekly(l))}</div><div class="actions"><button class="pay" onclick="recordPayment(${l.id})">Registrar cobranza</button><button onclick="details(${l.id})">Ver historial</button></div></div>`).join(''):'<div class="empty">¡No hay saldos pendientes!</div>';
+}
+function recordPayment(id){
+ let l=db.loans.find(x=>x.id===id),balance=+(total(l)-paid(l)).toFixed(2);if(balance<=0)return;
+ let v=prompt('Cliente: '+l.name+'\\nSaldo pendiente: '+money(balance)+'\\nMonto recibido (S/):',weekly(l).toFixed(2));if(v===null)return;
+ let value=+v;if(!(value>0)||value>balance){alert('Ingresa un monto válido que no supere el saldo.');return}
+ let method=prompt('Medio de pago: escribe Efectivo, Yape o Transferencia','Efectivo')||'No indicado';
+ l.payments.push({date:new Date().toISOString().slice(0,10),value,method});save();
+}
+function details(id){
+ let l=db.loans.find(x=>x.id===id),rows='';
+ for(let i=0;i<4;i++){let sum=l.payments.slice(0).reduce((a,p)=>a+p.value,0);rows+='Semana '+(i+1)+': cuota '+money(weekly(l))+'<br>'}
+ let hist=l.payments.map((p,i)=>`<br>Pago ${i+1}: ${money(p.value)} · ${p.date} · ${esc(p.method)}`).join('');
+ alert(l.name+'\\nCrédito: '+money(l.amount)+'\\nTotal: '+money(total(l))+'\\nCuota semanal: '+money(weekly(l))+'\\nPagado: '+money(paid(l))+'\\nSaldo: '+money(total(l)-paid(l))+'\\n\\nHistorial:'+ (hist.replace(/<br>/g,'\\n')||' Sin pagos'));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(tab){document.querySelectorAll('main>section.panel').forEach(x=>x.classList.toggle('hidden',x.id!==tab));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab))}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+document.getElementById('startDate').value=new Date().toISOString().slice(0,10);
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body></html>

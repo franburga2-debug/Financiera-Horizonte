@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Financiera Horizonte",
+  "short_name": "Horizonte",
+  "description": "Sistema de clientes, créditos y cobranzas",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f7f2",
+  "theme_color": "#087a35",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

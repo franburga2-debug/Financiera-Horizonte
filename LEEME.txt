@@ -1,0 +1,19 @@
+FINANCIERA HORIZONTE — paquete web instalable (PWA)
+
+Archivos:
+- index.html: aplicación
+- manifest.json: nombre e icono de instalación
+- sw.js: caché básica para abrir sin conexión después de la primera visita
+- icon.svg: icono
+
+Para instalar como PWA, publica TODOS estos archivos en un sitio HTTPS.
+Después abre la dirección HTTPS en Chrome Android y elige "Instalar aplicación"
+o "Añadir a pantalla de inicio".
+
+IMPORTANTE:
+- Este paquete NO es un APK nativo.
+- No compartas contraseñas ni códigos de Gmail.
+- La versión actual guarda los registros localmente en el navegador del dispositivo.
+  No borres los datos del sitio y haz respaldos antes de cambiar de teléfono.
+- Antes de usar con clientes reales, revisa las tasas, contratos, permisos y obligaciones
+  legales aplicables a la actividad crediticia.
